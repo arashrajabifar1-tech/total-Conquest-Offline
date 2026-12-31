@@ -24,7 +24,7 @@
 ## Required measurement sequence
 
 1. Obtain the exact offline APK and stock APK; retain originals and record SHA-256.
-2. Run `python tools/apk_audit.py file.apk --out report.json --test-crc`.
+2. Run `python tools/litelab_audit.py file.apk --out report.json`.
 3. Compare both archives by entry path and per-entry SHA-256 to isolate added/changed data.
 4. Classify the extra payload: art/audio, ABI libraries, duplicate data, offline replacement tables/code, etc.
 5. Rank only evidenced candidates and estimate actual savings.
