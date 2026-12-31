@@ -96,7 +96,7 @@ The available listings give these reference points:
 | First-launch free-space advice | ~500 MB | Archive maintainer's installation guidance |
 | Multi-version CDN capture | 6.10 GB | Many data packs/versions; not one install |
 
-The listed offline build is about 5.1 times the size of the listed original APK. That strongly suggests offline preservation requires additional local content and/or patch data.
+The listed offline build is about 5.1–5.4 times the size of the listed original APK, depending on which public original-APK size figure is used. That strongly suggests offline preservation requires additional local content and/or patch data.
 
 A sub-20-MB installer could theoretically be created by separating code from local asset packs, but the complete offline package would still need the assets. Recompressing an APK file externally is unlikely to produce a major reduction because APK entries are already compressed. Meaningful reductions require inspecting the actual assets and confirming dependencies before removing, downscaling, or transcoding anything.
 
