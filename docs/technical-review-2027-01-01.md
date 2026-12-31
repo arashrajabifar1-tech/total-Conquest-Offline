@@ -152,3 +152,36 @@ Record logcat and classify every failure as missing content, API/authentication,
 **Offline runtime verification:** not performed.  
 **New optimized offline APK:** not built or released.  
 **Most realistic next milestone:** inspect the actual offline-patched 2.1.5a package and create a measured optimization plan, rather than claiming an untested new release.
+
+## 7. Evidence-based size estimate (updated 2027-01-01)
+
+The archive page exposes these exact public size figures:
+
+- Original APK: 31.3 MB.
+- Offline-patched APK: 161.1 MB.
+- Unlimited offline APK: 161.0 MB.
+- First-launch guidance: keep 500 MB free.
+- The CDN archive lists a late Samsung ETC data pack named `TotalConquest_update11_ANMP_SamsungGTi9300_1714_53573_214z_21423_27Aprill2020.amz` at 129.0 MB, and a closely related 2.1.4 pack at 128.8–129.0 MB.
+
+The offline APK is 129.8 MB larger than the 31.3 MB original APK. The approximately 129.0 MB data-pack figure is strikingly close to that difference. This is strong circumstantial evidence that the offline build's additional bulk is predominantly bundled local game data, not solely patched executable code. It is not proof of the APK's internal composition because the APK itself was not obtained and inspected.
+
+### Arithmetic scenarios (estimates, not tested builds)
+
+| Packaging/optimization scenario | Approximate download footprint | What it means |
+|---|---:|---|
+| Current monolithic offline package | 161.1 MB | Public archive listing |
+| Split installer + same data pack | ~31–33 MB installer + ~129 MB data | Installer looks ~80% smaller; total remains ~160–162 MB |
+| Lossless/safe cleanup target | ~145–155 MB total | A cautious planning target only; actual savings depend on redundancy and compression |
+| Moderate asset-quality reduction | ~120–140 MB total | Possible planning range, not demonstrated; may reduce texture/audio quality |
+| Below 100 MB total | Not a credible promise | Requires cutting at least ~61 MB / 38% from the current bundle |
+| Full faithful game below 20 MB | Not realistic on current evidence | The data pack alone is listed at ~129 MB |
+
+Why the safe range is modest: APK and game asset packages commonly contain already compressed or GPU-compressed media. Recompressing the outer APK/ZIP does not necessarily reduce the underlying textures, audio, meshes, and binary game data. Android's official game-size guidance recommends inspecting individual asset weights before choosing optimization methods: https://developer.android.com/games/optimize/game-size
+
+A Gameloft .amz file is described by file-format documentation as an Android game asset archive that can contain images, music, models, and textures: https://fileinfo.com/extension/amz. The exact compression and contents of Total Conquest's 129 MB .amz pack remain unverified here.
+
+### Best current estimate
+
+For a near-faithful offline build, use **145–155 MB** as a cautious optimization planning target, not a promise. A more aggressive **120–140 MB** may be worth investigating only if texture/audio quality reductions and asset pruning are acceptable. A split installer can reduce the APK file itself to roughly the original app size, but does not reduce total offline storage/download requirements.
+
+The archive's download endpoint was inaccessible to the analysis environment, so no APK was downloaded, hashed locally, decompressed, scanned, or executed. The SHA-256 values on the archive page are publisher-provided reference hashes, not hashes independently reproduced in this review.
