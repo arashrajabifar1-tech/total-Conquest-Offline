@@ -61,7 +61,7 @@ Open the local-first browser app: [Total Conquest LiteLab](index.html). It reads
 
 Deep audit:
 ```bash
-python tools/apk_audit.py TotalConquest.apk --out report.json --test-crc
+python tools/litelab_audit.py TotalConquest.apk --out report.json
 ```
 
 See [the size-reduction plan](docs/reduction-plan.md). Current archive size claims are documented separately from actual binary analysis: the 161.1 MB APK has not yet been obtained in this environment, so no exact reduction figure is claimed. The local source bundle includes the updated read-only analyzer and tests.
