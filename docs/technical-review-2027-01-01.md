@@ -13,7 +13,7 @@ The immediate practical opportunity is to inspect the existing offline build and
 
 ## 1. Repository audit
 
-The default branch main currently contains five files:
+Before this review document was added, the default branch main contained five files:
 
 - .gitignore
 - README.md
