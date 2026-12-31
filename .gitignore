@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.apk
+*.apks
+*.xapk
+*.obb
+*.aab
+*.jks
+*.keystore
+audit*.json
+*.log
