@@ -14,6 +14,10 @@ Research and preservation workspace for studying the legacy Android game **Total
 - [ ] Measure what can be removed or recompressed without breaking gameplay.
 - [ ] Build an independently authored offline companion/prototype if the original server-side logic cannot be recovered.
 
+## Small legacy build candidate (unverified)
+
+A community post lists a ~10 MB Total Conquest v1.0.2 Crown-mod candidate. Its offline behavior and Android 16 compatibility are **not verified**. See [docs/small-legacy-build-candidate.md](docs/small-legacy-build-candidate.md) for the original community and Google Drive links, contradictions in offline claims, and safety checks. This repository does not host the APK.
+
 ## Download the existing offline build
 
 See [docs/download-guide.md](docs/download-guide.md) for the archive links, build variants, installation notes, and published SHA-256 values. The APK itself is hosted by the third-party archive; this repository does not rehost it.
