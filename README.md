@@ -1,0 +1,48 @@
+# Total Conquest Offline Revival
+
+Research and preservation workspace for studying the legacy Android game **Total Conquest** (package historically listed as `com.gameloft.android.ANMP.GloftKIHM`).
+
+> This repository does not contain the commercial APK, OBB files, extracted game assets, proprietary source code, or a modified copy of the game. Obtain any game files lawfully and keep them locally.
+
+## Current status
+
+- [x] Repository initialized with a reproducible APK/OBB inventory tool.
+- [x] Documents the difference between an APK, split APKs, and external OBB/data.
+- [x] Provides a cautious offline-feasibility checklist.
+- [ ] Inspect a legally obtained APK/OBB supplied by the maintainer.
+- [ ] Verify whether the game can launch and progress without its original services.
+- [ ] Measure what can be removed or recompressed without breaking gameplay.
+- [ ] Build an independently authored offline companion/prototype if the original server-side logic cannot be recovered.
+
+## First audit
+
+Requires Python 3.9+; no third-party packages.
+
+```bash
+python tools/apk_audit.py /path/to/base.apk --out audit.json
+python tools/apk_audit.py /path/to/game.obb --out obb-audit.json
+```
+
+For split installs, pass every APK:
+
+```bash
+python tools/apk_audit.py base.apk config.arm64_v8a.apk config.xxhdpi.apk --out split-audit.json
+```
+
+The report lists archive contents, largest files, extensions, compression ratios, native libraries, DEX files, likely asset directories, and URL-like strings. It does not modify the input files or bypass authentication.
+
+## Size target
+
+The under-20-MB target is initially an **APK delivery target**, not a promise that the complete game (including assets) can fit under 20 MB. A small installer can still require a much larger OBB or downloaded asset pack. The audit must establish the actual baseline before any optimization target is accepted.
+
+## Offline feasibility
+
+See [docs/offline-feasibility.md](docs/offline-feasibility.md). A client-side patch cannot make server-authoritative gameplay offline by itself. If city state, battles, economy, progression, or account data are computed on unavailable servers, a legitimate standalone implementation would require independent replacement logic and data.
+
+## Safety and rights
+
+- Do not upload commercial APK/OBB files or extracted proprietary assets to this public repository.
+- Do not publish signing keys, account tokens, private endpoints, or personal data.
+- Keep original files unchanged and record SHA-256 locally.
+- Only distribute original code, original assets, and materials you have permission to share.
+- Never install an APK from an untrusted mirror merely because its filename says “offline” or “unlimited”.
