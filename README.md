@@ -54,3 +54,14 @@ See [docs/offline-feasibility.md](docs/offline-feasibility.md). A client-side pa
 - Keep original files unchanged and record SHA-256 locally.
 - Only distribute original code, original assets, and materials you have permission to share.
 - Never install an APK from an untrusted mirror merely because its filename says “offline” or “unlimited”.
+
+## LiteLab audit app
+
+Open the local-first browser app: [Total Conquest LiteLab](index.html). It reads APK/OBB ZIP-directory metadata on the device, reports largest entries and native ABI folders, and exports JSON. No selected game file is uploaded or modified.
+
+Deep audit:
+```bash
+python tools/apk_audit.py TotalConquest.apk --out report.json --test-crc
+```
+
+See [the size-reduction plan](docs/reduction-plan.md). Current archive size claims are documented separately from actual binary analysis: the 161.1 MB APK has not yet been obtained in this environment, so no exact reduction figure is claimed. The local source bundle includes the updated read-only analyzer and tests.
