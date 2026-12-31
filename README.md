@@ -16,7 +16,7 @@ Research and preservation workspace for studying the legacy Android game **Total
 
 ## Small legacy build candidate (unverified)
 
-A community post lists a ~10 MB Total Conquest v1.0.2 Crown-mod candidate. Its offline behavior and Android 16 compatibility are **not verified**. See [docs/small-legacy-build-candidate.md](docs/small-legacy-build-candidate.md) for the original community and Google Drive links, contradictions in offline claims, and safety checks. This repository does not host the APK.
+A community post lists a ~10 MB Total Conquest v1.0.2 Crown-mod candidate. Its offline behavior and Android 16 compatibility are **not verified**. Open the [experimental download page](download.html) or see [docs/small-legacy-build-candidate.md](docs/small-legacy-build-candidate.md) for original source links, contradictions in offline claims, and safety checks. This repository does not host the APK.
 
 ## Download the existing offline build
 
