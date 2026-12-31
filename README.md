@@ -14,6 +14,10 @@ Research and preservation workspace for studying the legacy Android game **Total
 - [ ] Measure what can be removed or recompressed without breaking gameplay.
 - [ ] Build an independently authored offline companion/prototype if the original server-side logic cannot be recovered.
 
+## Download the existing offline build
+
+See [docs/download-guide.md](docs/download-guide.md) for the archive links, build variants, installation notes, and published SHA-256 values. The APK itself is hosted by the third-party archive; this repository does not rehost it.
+
 ## First audit
 
 Requires Python 3.9+; no third-party packages.
