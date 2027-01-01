@@ -45,7 +45,7 @@ The sound pack contains 525 Musepack-style `.mpc` files and is already stored in
 3. Keep MP4 and 3GP until Android runtime references are established.
 4. Keep all fonts, strings, sounds, animation/model files and textures.
 
-Expected gross reduction before outer-ZIP effects: about 11.0 MiB. This is intentionally conservative, not a dramatic reduction.
+Expected gross reduction before outer-ZIP effects: about 11.0 MiB. From the measured 161,077,293-byte source, that suggests a first-pass output around 149.5 MB decimal (about 142.6 MiB), subject to exact APK repacking overhead. This is intentionally conservative, not a dramatic reduction.
 
 ### Aggressive candidates — not enabled by default
 
@@ -61,7 +61,7 @@ Expected gross reduction before outer-ZIP effects: about 11.0 MiB. This is inten
 python tools/tc_lite_repack.py TotalConquest-2.1.5a-offline.apk TotalConquest-2.1.5a-a53-lite-unsigned.apk --profile galaxy-a53 --report build-report.json
 ```
 
-The `galaxy-a53` profile removes ARM32 native libraries and the Windows WMV intro variant. It does not touch core assets, animations, sound, fonts, locale strings or textures. The script validates the concatenated ZIP fragments before rewriting and refuses unexpected gaps or malformed data.
+The `galaxy-a53` profile removes ARM32 native libraries and the Windows WMV intro variant. It does not touch core assets, animations, sound, fonts, locale strings or textures. The script validates the concatenated ZIP fragments before rewriting, preserves the non-ZIP AMZ header/index and any inter-fragment bytes, and refuses overlapping or malformed fragments.
 
 Before installation, use Android SDK build-tools:
 ```bash
