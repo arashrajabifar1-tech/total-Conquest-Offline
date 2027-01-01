@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "source": {
+    "filename": "TotalConquest-2.1.5a-offline.apk",
+    "bytes": 161077293,
+    "sha256": "366edcfde0e1851311cc71132b5fff8c04614e4dcf01c691ae0706d274f62ba8"
+  },
+  "environment": "isolated temporary Python build workspace; binary outputs not committed",
+  "builds": [
+    {
+      "profile": "galaxy-a53",
+      "filename": "TotalConquest-a53-unsigned.apk",
+      "bytes": 149563600,
+      "decimal_mb": 149.5636,
+      "sha256": "1f9a80ced48383e99af73cda6c90e50a477de7daf0dc506a9085c240dddc3455",
+      "bytes_saved": 11513693,
+      "removed_entry_count": 6,
+      "retained_amz_fragments": 117,
+      "removed_components": [
+        "lib/armeabi-v7a/*.so",
+        "TC_GL_logo_sound_v8_B.wmv"
+      ]
+    },
+    {
+      "profile": "a53-experimental-minimal",
+      "filename": "TotalConquest-a53-experimental-unsigned.apk",
+      "bytes": 113470997,
+      "decimal_mb": 113.470997,
+      "sha256": "4ee1ad729fd6a73ccacd329098dfa6e0984618e3e8900693a42aba72e779a092",
+      "bytes_saved": 47606296,
+      "removed_entry_count": 28,
+      "retained_amz_fragments": 95,
+      "removed_components": [
+        "lib/armeabi-v7a/*.so",
+        "sounds_0.zip",
+        "wqyzenhei.zip",
+        "WenQuanGeZenHeiMono.zip",
+        "rodinbokutohprodb.zip",
+        "jejugothic.zip",
+        "android_dlc_arabic1.zip",
+        "TC_GL_logo_sound_v8_B.wmv",
+        "TC_GL_logo_sound_v8_B.3gp",
+        "TC_GL_logo_sound_v8_B.mp4"
+      ],
+      "warning": "Not established as playable; may have no sound, missing language fonts/assets, or fail at runtime."
+    }
+  ],
+  "validation": {
+    "outer_zip_crc_check": "passed for both builds (ZipFile.testzip() returned null)",
+    "inner_amz_fragment_parsing": "passed for both builds",
+    "zipalign": "not run; unavailable in temporary environment",
+    "apksigner": "not run; unavailable in temporary environment",
+    "installation": "not tested",
+    "gameplay": "not tested",
+    "airplane_mode": "not tested",
+    "device": "Samsung Galaxy A53 5G / Android 16 target not yet runtime-tested"
+  },
+  "publication": {
+    "source_tools_and_reports": "published in this repository",
+    "proprietary_game_apk_or_assets": "not committed or rehosted"
+  }
+}
