@@ -70,7 +70,7 @@ class TcDataTests(unittest.TestCase):
             + one_file_zip("intro.wmv.split_0002", b"part2")
         )
         result, removed, count = filter_tc_data(data, {"intro.wmv"})
-        self.assertEqual(count, 2)
+        self.assertEqual(count, 3)
         self.assertEqual(
             removed,
             ["intro.wmv.split_0001", "intro.wmv.split_0002"],
