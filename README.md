@@ -6,42 +6,55 @@ Research and preservation workspace for studying the legacy Android game **Total
 
 ## Current status
 
-- [x] Repository initialized with a reproducible APK/OBB inventory tool.
-- [x] Documents the difference between an APK, split APKs, and external OBB/data.
-- [x] Provides a cautious offline-feasibility checklist.
-- [ ] Inspect a legally obtained APK/OBB supplied by the maintainer.
-- [ ] Verify whether the game can launch and progress without its original services.
-- [x] Complete a read-only binary audit of the public 2.1.5a offline APK; see [measured findings](docs/actual-apk-audit-2.1.5a.md).\n- [ ] Runtime-test the conservative ARM64 Lite build on a compatible device.
-- [ ] Build an independently authored offline companion/prototype if the original server-side logic cannot be recovered.
+- [x] Repository initialized with reproducible APK/OBB inventory tools.
+- [x] Read-only binary audit of the publicly listed 2.1.5a offline APK completed.
+- [x] Measured size budget for conservative and aggressive ARM64 trimming profiles.
+- [x] Conservative and experimental repacker profiles plus synthetic regression tests published.
+- [ ] Build an APK from the original file, sign it and verify it on a Galaxy A53 / Android 16.
+- [ ] Runtime-test city loading, building, upgrades, troop training, battles, save/relaunch and airplane mode.
 
-## Small legacy build candidate (unverified)
+See [the full 30–40 MB target analysis](docs/30-40mb-target-analysis.md), [the binary audit](docs/actual-apk-audit-2.1.5a.md), and [the size-reduction plan](docs/reduction-plan.md).
 
-A community post lists a ~10 MB Total Conquest v1.0.2 Crown-mod candidate. Its offline behavior and Android 16 compatibility are **not verified**. Open the [experimental download page](download.html) or see [docs/small-legacy-build-candidate.md](docs/small-legacy-build-candidate.md) for original source links, contradictions in offline claims, and safety checks. This repository does not host the APK.
+## Important size finding
 
-## Download the existing offline build
+The complete 2.1.5a offline APK is 161,077,293 bytes (161.08 MB decimal). The archive lists the original online client at 31.3 MB, but says that stock client stops at a server-connection error because the game's servers are gone. The offline-patched build includes the game data and is listed at 161.1 MB.
 
-See [docs/download-guide.md](docs/download-guide.md) for the archive links, build variants, installation notes, and published SHA-256 values. The APK itself is hosted by the third-party archive; this repository does not rehost it.
+Measured estimates:
+- Conservative Galaxy A53 trim: about 149.60 MB.
+- Experimental silent / reduced-language trim: about 113.51 MB.
+- Removing the Android-specific environment pack as well would still leave about 84.56 MB and risks broken visuals.
 
-## First audit
+Therefore a complete, self-contained 30–40 MB offline build is not currently a realistic target. Achieving it would require deleting most of the core game resources or reworking the proprietary engine and asset pipeline. A small APK with separate external data is not a 30–40 MB complete offline game.
+
+## Repacker
 
 Requires Python 3.9+; no third-party packages.
 
-```bash
+Conservative Galaxy A53 build candidate:
+~~~bash
+python tools/tc_lite_repack.py original.apk TotalConquest-a53-unsigned.apk --profile galaxy-a53 --report report.json
+~~~
+
+Experimental profile (not proven playable; removes all sounds, CJK fonts, Arabic DLC and intro videos):
+~~~bash
+python tools/tc_lite_repack.py original.apk TotalConquest-a53-experimental-unsigned.apk --profile a53-experimental-minimal --report report.json
+~~~
+
+Both outputs are unsigned. Use Android SDK build-tools to zipalign, sign, and verify before installing. The repacker's unit tests use synthetic ZIP fixtures; they do not prove that the real game runs.
+
+## Download the existing offline build
+
+See [docs/download-guide.md](docs/download-guide.md) for third-party archive links, build variants, installation notes, and published SHA-256 values. The APK itself is hosted by the archive; this repository does not rehost it.
+
+## APK / OBB inventory
+
+~~~bash
 python tools/apk_audit.py /path/to/base.apk --out audit.json
 python tools/apk_audit.py /path/to/game.obb --out obb-audit.json
-```
+python tools/litelab_audit.py TotalConquest.apk --out report.json
+~~~
 
-For split installs, pass every APK:
-
-```bash
-python tools/apk_audit.py base.apk config.arm64_v8a.apk config.xxhdpi.apk --out split-audit.json
-```
-
-The report lists archive contents, largest files, extensions, compression ratios, native libraries, DEX files, likely asset directories, and URL-like strings. It does not modify the input files or bypass authentication.
-
-## Size target
-
-The under-20-MB target is initially an **APK delivery target**, not a promise that the complete game (including assets) can fit under 20 MB. A small installer can still require a much larger OBB or downloaded asset pack. The audit must establish the actual baseline before any optimization target is accepted.
+For split installs, pass every APK to apk_audit.py. The tools inspect archive metadata locally; they do not upload, modify, or bypass authentication.
 
 ## Offline feasibility
 
@@ -58,10 +71,3 @@ See [docs/offline-feasibility.md](docs/offline-feasibility.md). A client-side pa
 ## LiteLab audit app
 
 Open the local-first browser app: [Total Conquest LiteLab](index.html). It reads APK/OBB ZIP-directory metadata on the device, reports largest entries and native ABI folders, and exports JSON. No selected game file is uploaded or modified.
-
-Deep audit:
-```bash
-python tools/litelab_audit.py TotalConquest.apk --out report.json
-```
-
-See [the size-reduction plan](docs/reduction-plan.md). Current archive size claims are documented separately from actual binary analysis: the 161.1 MB APK has not yet been obtained in this environment, so no exact reduction figure is claimed. The local source bundle includes the updated read-only analyzer and tests.
