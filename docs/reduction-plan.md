@@ -1,54 +1,61 @@
 # Total Conquest — size-reduction plan
 
-**Status: binary audit completed; runtime validation pending.** The public standard offline 2.1.5a APK was downloaded and inspected. Its measured size is 161,077,293 bytes (153.54 MiB), and `assets/tc_data.amz` is 123.02 MiB. See [the measured APK audit](actual-apk-audit-2.1.5a.md).
+**Status: binary audit complete; real APK build and runtime validation pending.** The publicly listed 2.1.5a offline APK was downloaded and inspected: 161,077,293 bytes (161.08 MB decimal / 153.54 MiB). The main data container is 128,995,042 bytes, stored inside the APK without outer ZIP compression.
 
-## Evidence-based findings
+See [the measured binary audit](actual-apk-audit-2.1.5a.md) and the [30–40 MB target feasibility report](30-40mb-target-analysis.md).
 
-| Component | Measured size | Assessment |
+## What the 31.3 MB client means
+
+The archive lists the original online client APK at 31.3 MB and the offline-patched APK at 161.1 MB. The same archive states that the stock app stops at a server connection error because the original servers are gone. The offline build bundles the resources it needs. Therefore, the smaller original client is not a playable offline substitute.
+
+## Measured component budget
+
+| Component | Measured compressed size | Decision |
 |---|---:|---|
-| `dlc_0.zip` core resources | 53.69 MiB | Required game models, textures and data; preserve |
-| `android_dlc_1.zip` | 27.71 MiB | Android-specific resources; preserve |
-| `sounds_0.zip` | 16.99 MiB | 525 `.mpc` files; already stored in inner ZIP; do not blindly transcode |
-| CJK font packs | ~13.8 MiB | Potential English-only reduction; references/fallback not verified |
-| ARM32 native libraries | ~9.37 MiB | Removable in an ARM64-only Galaxy A53 variant if runtime test passes |
-| WMV intro variant | ~1.66 MiB | Windows format; conservative Android candidate |
-| 3GP and MP4 intro variants | ~1.89 MiB combined | Keep until Android runtime path is confirmed |
-| Locale strings | ~1.24 MiB | 30 locale entries; optional-language stripping needs loader verification |
+| Main dlc_0.zip | 52.55 MiB | Core models, textures, shaders, data and Main.swf; preserve |
+| Android android_dlc_1.zip | 27.60 MiB | Android environment assets; preserve for a playable build |
+| sounds_0.zip | 16.75 MiB | 525 .mpc audio files; already compressed/stored |
+| CJK font packs | ~13.68 MiB | Optional candidate for English-only experiment; fallback unverified |
+| ARM32 native libraries | 9.37 MiB | Removable only in a 64-bit ARM build |
+| Arabic DLC | 2.29 MiB | Optional only if Arabic assets are not required |
+| Intro videos | ~3.24 MiB | Windows/legacy/MP4 variants; only conservative WMV removal is selected |
 
-## Implemented conservative repacker
+## Published profiles
 
-`tools/tc_lite_repack.py` now:
-- Validates the concatenated one-entry ZIP fragments inside `assets/tc_data.amz`.
-- Removes ARM32 native libraries for the `galaxy-a53` profile.
-- Removes the Windows WMV intro variant for that profile.
-- Preserves core game data, Android assets, sounds, fonts, animations, textures and locale strings.
-- Removes stale APK signature files and emits an unsigned APK plus a JSON report.
+The repacker in tools/tc_lite_repack.py supports three profiles:
 
-Example:
-```bash
-python tools/tc_lite_repack.py TotalConquest-2.1.5a-offline.apk TotalConquest-2.1.5a-a53-lite-unsigned.apk --profile galaxy-a53 --report build-report.json
-```
+1. **conservative** — keep every game resource; no device-specific removals.
+2. **galaxy-a53** — remove ARM32 native libraries and the Windows WMV intro. Estimated APK: 149.60 MB. This keeps sounds, fonts, languages, Android resources, textures and game data.
+3. **a53-experimental-minimal** — additionally remove the sound pack, four CJK font packs, Arabic DLC and all intro videos. Estimated APK: 113.51 MB. The game may be silent, have missing text/resources, or fail. This is an untested experiment, not a release-quality playable build.
 
-Then zipalign and sign using Android SDK build-tools. See the full audit for commands and signing caveats.
+Commands:
 
-## Next optimization experiments
+~~~bash
+python tools/tc_lite_repack.py original.apk TotalConquest-a53-unsigned.apk --profile galaxy-a53 --report report.json
+python tools/tc_lite_repack.py original.apk TotalConquest-a53-experimental-unsigned.apk --profile a53-experimental-minimal --report report.json
+~~~
 
-1. **CJK fonts:** inspect `LoadingData.xml`, font configuration and runtime fallback; if English-only is confirmed, build a separate experimental profile removing Chinese/Japanese/Korean font packs and matching locale strings.
-2. **Textures:** identify large TGA atlases and test reduced-resolution variants one at a time. Do not downscale lightmaps/atlases without checking UVs and visual quality.
-3. **Audio:** inspect sound manifests and codec support before considering removal or transcoding. Current `.mpc` files are already stored in the inner archive.
-4. **Animations/models:** preserve until references and resource lookup behavior are understood.
+The output is unsigned. Use zipalign and apksigner from Android SDK build-tools. A newly signed APK cannot update an installation signed by a different key.
 
-## Why this will not become a 4 MB APK
+## Why 30–40 MB cannot preserve the complete offline game
 
-Space Codet Pinball's 31.2 MB to 4.33 MB reduction was a different asset/profile problem. Total Conquest's offline build embeds more than 123 MiB of game data, including thousands of models/textures, Android-specific assets, and hundreds of sound files. Removing only optional packaging overhead cannot bring the complete offline game down to 4 MB without removing or replacing most of the game. A tiny installer with separately downloaded assets would not be a fully offline, all-in-one APK.
+Even the destructive budget that also removes the Android-specific DLC is about 84.56 MB. That pack contains Android environment models and textures and removing it risks broken visuals. To shrink that scenario to 40 MB, approximately 44.6 MB more would have to be cut from the 55.1 MB compressed main DLC. This means deleting about 81% of the core resource pack. A 30 MB target would mean removing almost all of it.
 
-## Validation still required
+The nested resource packs are already compressed. The 525 .mpc sound files are stored as-is in the inner ZIP. Repacking the outer APK or applying a second generic compressor cannot deliver a 75% reduction. Texture transcoding or resizing might save space, but the game engine's accepted texture formats, atlases, UV references and lightmaps have not been reverse-engineered or tested. Converting them blindly would risk broken rendering.
 
-- Run repacker tests.
-- Build the ARM64 Lite APK from the exact source APK.
-- zipalign, sign and verify.
-- Install on Galaxy A53 / Android 16.
-- Test cold launch, city loading, construction, upgrades, troop training, combat, save/relaunch and airplane mode.
-- Compare output size and crash/logcat behavior against the untouched original.
+The honest boundary is: an original small installer with separately supplied data may exist, but the **complete all-in-one offline game** cannot be reduced to 30–40 MB using safe packaging-only changes.
 
-The public repository contains original analysis code and documentation only, not the commercial APK or extracted proprietary assets.
+## Tests and release gate
+
+The GitHub Actions workflow runs synthetic unit tests for the concatenated AMZ container and resource filtering. Passing those tests proves the repacker's container handling only; it does not prove the proprietary game still works.
+
+Before describing any experimental APK as playable, test on Galaxy A53 / Android 16:
+- Install, cold launch and create/load city.
+- Inspect environment textures and lighting.
+- Build and upgrade buildings.
+- Train troops and enter a battle.
+- Save, force-stop and relaunch.
+- Repeat key flows with airplane mode enabled.
+- For the experimental trim, verify whether missing sounds/fonts cause fatal loader errors.
+
+The public repo contains tools and documentation only. It does not distribute the commercial game binary, extracted proprietary assets or signing keys.
