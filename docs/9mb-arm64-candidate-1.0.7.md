@@ -1,37 +1,23 @@
-# 9 MB ARM64 candidate: Total Conquest 1.0.7
+# 9 MB ARM64 candidate: Total Conquest 1.0.7 — RECHECK REQUIRED
 
-## Goal
-Keep the small legacy client footprint (about 9 MB) while investigating whether it can run on modern ARM64-only Android devices. This is not a claim that a playable offline build has been produced.
+**Status as of 2027-01-01: unverified lead; previous ARM64 claim withdrawn pending APK bytes.**
 
-## Candidate located
-A Firecrawl-indexed AAPKS listing for package `com.gameloft.android.GAND.GloftTCMF` reports:
-- Version: 1.0.7 (version code 10700)
-- APK size: 9.15 MB
-- ABI list: `arm64-v8a`, `armeabi`, `armeabi-v7a`, `x86`, `x86_64`
-- SHA-256 reported by the listing: `7d35024460855c55586a8a2fcdf405030967fe683ce91f1d71732af4b09a6487`
-- SHA-1 reported by the listing: `9e77ea8bfedce0b0cfbb424bc31edf558f4be4cf`
+An earlier indexed AAPKS snippet appeared to report package \`com.gameloft.android.GAND.GloftTCMF\`, version 1.0.7, 9.15 MB, ARM64 plus other ABIs, and SHA-256 \`7d35024460855c55586a8a2fcdf405030967fe683ce91f1d71732af4b09a6487\`. Those details have not been reproduced from the live listing or from an APK file and must not be treated as facts about a verified binary.
 
-A separate HappyMod search result also lists version 1.0.7 at 9.15 MB and the same ABI set. These are third-party catalog claims, not independent verification of the APK bytes.
+The current AAPKS listing is a different package: \`com.gameloft.android.ANMP.GloftKIHM\`, version 2.1.2m, 32.9 MB, with 32-bit ARM/x86 native code. Its live version history lists one upload. Aptoide does not return the old GAND package. A small 9.2 MB Spaces.im listing is a modified Java port, not verified stock Gameloft ARM64. A 4PDA Java-port archive lists smaller builds at 5.43 MB, 8.03 MB, 8.09 MB and 8.75 MB; they are now the best compact candidates to inspect, but no APK bytes have been acquired here.
 
-## Important distinction
-The previously inspected 1.0.2 APK in this workspace had only 32-bit ARM and x86 native libraries and no `arm64-v8a` directory. That finding does not establish the ABI contents of 1.0.7. Do not copy native libraries from Kingdoms & Lords or from the 161 MB offline preservation build into the 1.0.2 package: native libraries are game/engine-specific and must match the JNI/native interfaces.
+See the corrected evidence and direct source links in [9mb-candidate-recheck-2027-01-01.md](9mb-candidate-recheck-2027-01-01.md). The static audit helper is [audit_apk_candidate.py](../tools/audit_apk_candidate.py).
 
-Android's 64-bit guidance says native libraries must be built from source for the target ABI; adding an ABI folder or renaming a 32-bit ELF does not create a valid 64-bit library. Reference: https://developer.android.com/google/play/requirements/64-bit
+Do not copy native libraries from Kingdoms & Lords. The game-native interfaces are different.
 
-## Next validation gates
-1. Obtain the exact 1.0.7 APK from a lawful, trusted source.
-2. Verify its SHA-256 against the published value above, then inspect its manifest, package/version, signing certificate, ZIP integrity and native ELF headers.
-3. Confirm that `lib/arm64-v8a` contains the game's required native libraries (not merely an unrelated library).
-4. Compare the 1.0.7 DEX/resources/native components with the locally inspected 1.0.2 and the known-working Kingdoms & Lords reference.
-5. Test install and launch on the Galaxy A53 / Android 16, then collect logcat for any failure.
-6. Only if 1.0.7 lacks a needed compatible library should a rebuild/port be considered; that requires the relevant source code or a clean-room reimplementation of the required interface.
+## Verification gate
 
-## Current status
-- Candidate identified: yes, based on third-party catalog metadata.
-- APK bytes independently acquired and verified: no.
-- ARM64 ELF verified: no.
-- APK rebuilt: no.
-- Galaxy A53 runtime test: no.
-- Offline gameplay verified: no.
+- Exact APK bytes acquired: no
+- SHA-256 verified: no
+- Manifest/package/version verified: no
+- Signing certificate verified: no
+- ARM64 ELF for the game verified: no
+- Galaxy A53 / Android 16 launch tested: no
+- Offline gameplay tested: no
 
-Do not publish commercial APK/OBB files, extracted proprietary assets, or signing keys in this repository.
+No playable 1.0.7 ARM64 build is claimed or published.
