@@ -10,7 +10,8 @@ Research and preservation workspace for studying the legacy Android game **Total
 - [x] Read-only binary audit of the publicly listed 2.1.5a offline APK completed.
 - [x] Measured size budget for conservative and aggressive ARM64 trimming profiles.
 - [x] Conservative and experimental repacker profiles plus synthetic regression tests published.
-- [ ] Build an APK from the original file, sign it and verify it on a Galaxy A53 / Android 16.
+- [x] Repack the actual source APK into conservative and experimental unsigned variants; both ZIP integrity checks passed.
+- [ ] Align/sign and install a variant on a Galaxy A53 / Android 16.
 - [ ] Runtime-test city loading, building, upgrades, troop training, battles, save/relaunch and airplane mode.
 
 See [the full 30–40 MB target analysis](docs/30-40mb-target-analysis.md), including output hashes and validation limits, [the binary audit](docs/actual-apk-audit-2.1.5a.md), and [the size-reduction plan](docs/reduction-plan.md).
@@ -19,7 +20,7 @@ See [the full 30–40 MB target analysis](docs/30-40mb-target-analysis.md), incl
 
 The complete 2.1.5a offline APK is 161,077,293 bytes (161.08 MB decimal). The archive lists the original online client at 31.3 MB, but says that stock client stops at a server-connection error because the game's servers are gone. The offline-patched build includes the game data and is listed at 161.1 MB.
 
-Measured estimates:
+Measured unsigned output sizes:
 - Conservative Galaxy A53 repack: 149.56 MB actual; ZIP CRC validation passed.
 - Experimental silent / reduced-language repack: 113.47 MB actual; ZIP CRC validation passed, but gameplay is untested.
 - Removing the Android-specific environment pack as well would still leave about 84.56 MB and risks broken visuals.
