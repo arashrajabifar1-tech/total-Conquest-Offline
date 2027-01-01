@@ -32,6 +32,14 @@ class TcDataTests(unittest.TestCase):
         spans = inner_zip_spans(result)
         self.assertEqual([item[2] for item in spans], ["keep.bin", "TC_GL_logo_sound_v8_B.mp4"])
 
+    def test_container_header_is_preserved(self):
+        header = b"AMZ-INDEX-HEADER"
+        data = header + one_file_zip("keep.bin", b"abc") + one_file_zip("intro.wmv", b"video")
+        result, removed, count = filter_tc_data(data, drop_wmv=True)
+        self.assertTrue(result.startswith(header))
+        self.assertEqual(count, 2)
+        self.assertEqual(removed, ["intro.wmv"])
+
     def test_default_keeps_everything(self):
         data = one_file_zip("intro.wmv", b"video") + one_file_zip("intro.mp4", b"video")
         result, removed, count = filter_tc_data(data, drop_wmv=False)
