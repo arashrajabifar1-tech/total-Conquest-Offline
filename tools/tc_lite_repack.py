@@ -166,10 +166,11 @@ def build(
     built = output_apk.read_bytes()
     warnings = [
         "Output APK is unsigned. Run zipalign and apksigner before installing.",
-        "Removing ARM32 libraries restricts this build to 64-bit ARM devices.",
         "A successful ZIP rebuild is not proof of runtime compatibility.",
         "Test launch, city loading, construction, training, battle, save/load and airplane mode.",
     ]
+    if arm64_only:
+        warnings.insert(1, "Removing ARM32 libraries restricts this build to 64-bit ARM devices.")
     if profile == "a53-experimental-minimal":
         warnings.extend([
             "EXPERIMENTAL: the sound pack was removed; gameplay may be silent or the loader may fail.",
