@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build a conservative, device-specific Total Conquest APK variant.
+"""Build conservative or experimental device-specific Total Conquest APK variants.
 
-This tool only removes explicitly selected package components. It does not
-modify proprietary game logic or transcode game assets. The output is unsigned
-and must be zipaligned and signed with Android build-tools before installation.
+The tool removes only explicitly named package components. Experimental trimming
+can make the game silent or remove language/intro resources. It does not modify
+game logic or transcode proprietary game assets. Output is unsigned.
 """
 from __future__ import annotations
 
@@ -18,7 +18,22 @@ from pathlib import Path
 
 EOCD = b"PK\x05\x06"
 LOCAL = b"PK\x03\x04"
-SIGNATURE_SUFFIXES = (".RSA", ".DSA", ".EC", ".SF")
+SIGNATURE_SUFFIXES = (".RSA", ".DSA", ".EC")
+CJK_FONTS = {
+    "wqyzenhei.zip",
+    "WenQuanGeZenHeiMono.zip",
+    "rodinbokutohprodb.zip",
+    "jejugothic.zip",
+}
+INTRO_MEDIA = {
+    "TC_GL_logo_sound_v8_B.wmv",
+    "TC_GL_logo_sound_v8_B.3gp",
+    "TC_GL_logo_sound_v8_B.mp4",
+}
+EXPERIMENTAL_DROP = CJK_FONTS | INTRO_MEDIA | {
+    "sounds_0.zip",
+    "android_dlc_arabic1.zip",
+}
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -51,7 +66,6 @@ def inner_zip_spans(data: bytes) -> list[tuple[int, int, str]]:
                 if len(entries) != 1:
                     continue
                 name = entries[0].filename
-                # Force a read so malformed/false-positive ZIP signatures fail.
                 archive.read(entries[0])
             spans.append((start, end, name))
         except (ValueError, struct.error, OSError, zipfile.BadZipFile, RuntimeError):
@@ -67,20 +81,25 @@ def inner_zip_spans(data: bytes) -> list[tuple[int, int, str]]:
                 f"Overlapping ZIP fragments in tc_data.amz near byte {start}; refusing to rewrite"
             )
         cursor = end
-    # Preserve any leading index/header, inter-fragment metadata, and trailing
-    # bytes verbatim. The real AMZ container begins with a non-ZIP header.
+    # Keep the non-ZIP AMZ header/index, gaps between fragments, and tail bytes.
     return spans
 
 
-def filter_tc_data(data: bytes, drop_wmv: bool) -> tuple[bytes, list[str], int]:
+def logical_name(name: str) -> str:
+    return name.rsplit(".split_", 1)[0] if ".split_" in name else name
+
+
+def filter_tc_data(
+    data: bytes, drop_resources: set[str] | None = None
+) -> tuple[bytes, list[str], int]:
     spans = inner_zip_spans(data)
+    drop_resources = drop_resources or set()
     output: list[bytes] = []
     removed: list[str] = []
     cursor = 0
     for start, end, name in spans:
         output.append(data[cursor:start])
-        logical_name = name.rsplit(".split_", 1)[0] if ".split_" in name else name
-        if drop_wmv and logical_name.lower().endswith(".wmv"):
+        if logical_name(name) in drop_resources:
             removed.append(name)
         else:
             output.append(data[start:end])
@@ -100,7 +119,13 @@ def is_signature_file(name: str) -> bool:
     return base == "MANIFEST.MF" or base.endswith(SIGNATURE_SUFFIXES)
 
 
-def build(input_apk: Path, output_apk: Path, arm64_only: bool, drop_wmv: bool) -> dict:
+def build(
+    input_apk: Path,
+    output_apk: Path,
+    arm64_only: bool,
+    drop_resources: set[str],
+    profile: str,
+) -> dict:
     if input_apk.resolve() == output_apk.resolve():
         raise ValueError("Input and output paths must differ")
     if output_apk.exists():
@@ -120,7 +145,7 @@ def build(input_apk: Path, output_apk: Path, arm64_only: bool, drop_wmv: bool) -
             raise ValueError("No ARM64 native libraries found; refusing ARM64-only build")
 
         tc_original = src.read("assets/tc_data.amz")
-        tc_new, inner_removed, tc_count = filter_tc_data(tc_original, drop_wmv)
+        tc_new, inner_removed, tc_count = filter_tc_data(tc_original, drop_resources)
         removed.extend("assets/tc_data.amz::" + n for n in inner_removed)
         tc_saved = len(tc_original) - len(tc_new)
 
@@ -136,29 +161,42 @@ def build(input_apk: Path, output_apk: Path, arm64_only: bool, drop_wmv: bool) -
                     removed.append(name)
                     continue
                 payload = tc_new if name == "assets/tc_data.amz" else src.read(name)
-                # Keep each entry's original compression method and metadata.
                 dst.writestr(info, payload, compress_type=info.compress_type, compresslevel=9)
 
     built = output_apk.read_bytes()
+    warnings = [
+        "Output APK is unsigned. Run zipalign and apksigner before installing.",
+        "Removing ARM32 libraries restricts this build to 64-bit ARM devices.",
+        "A successful ZIP rebuild is not proof of runtime compatibility.",
+        "Test launch, city loading, construction, training, battle, save/load and airplane mode.",
+    ]
+    if profile == "a53-experimental-minimal":
+        warnings.extend([
+            "EXPERIMENTAL: the sound pack was removed; gameplay may be silent or the loader may fail.",
+            "EXPERIMENTAL: CJK fonts, Arabic-specific DLC, and all three intro videos were removed.",
+            "This profile is not validated as playable and is not expected to reach 30-40 MB.",
+        ])
     return {
         "tool": "Total Conquest Lite Repacker",
-        "schema_version": 1,
+        "schema_version": 2,
         "input": {"path": str(input_apk), "bytes": len(original), "sha256": original_hash},
-        "output": {"path": str(output_apk), "bytes": len(built), "sha256": sha256_bytes(built),
-                   "signed": False},
-        "profile": {"arm64_only": arm64_only, "drop_wmv_intro": drop_wmv},
+        "output": {
+            "path": str(output_apk),
+            "bytes": len(built),
+            "sha256": sha256_bytes(built),
+            "signed": False,
+        },
+        "profile": {
+            "name": profile,
+            "arm64_only": arm64_only,
+            "removed_resource_groups": sorted(drop_resources),
+        },
         "inner_zip_fragments_seen": tc_count,
         "tc_data_bytes_saved_before_outer_recompression": tc_saved,
         "removed_entries": removed,
         "removed_entry_count": len(removed),
         "bytes_saved_net": len(original) - len(built),
-        "warnings": [
-            "Output APK is unsigned. Run zipalign and apksigner before installing.",
-            "Removing ARM32 libraries restricts this build to 64-bit ARM devices.",
-            "The WMV intro variant is removed only when --drop-wmv is selected.",
-            "No fonts, language strings, sound effects, animations, textures, or core game data were removed.",
-            "A successful build is not proof of runtime compatibility; test launch, save/load, construction, training and battles."
-        ]
+        "warnings": warnings,
     }
 
 
@@ -166,14 +204,23 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input_apk", type=Path)
     parser.add_argument("output_apk", type=Path)
-    parser.add_argument("--profile", choices=("conservative", "galaxy-a53"), default="conservative")
-    parser.add_argument("--drop-wmv", action="store_true", help="remove the Windows WMV intro variant")
+    parser.add_argument(
+        "--profile",
+        choices=("conservative", "galaxy-a53", "a53-experimental-minimal"),
+        default="conservative",
+    )
     parser.add_argument("--report", type=Path, help="write a JSON build report")
     args = parser.parse_args()
-    arm64_only = args.profile == "galaxy-a53"
-    drop_wmv = args.drop_wmv or args.profile == "galaxy-a53"
+
+    arm64_only = args.profile in ("galaxy-a53", "a53-experimental-minimal")
+    drop_resources: set[str] = set()
+    if args.profile == "galaxy-a53":
+        drop_resources = {"TC_GL_logo_sound_v8_B.wmv"}
+    elif args.profile == "a53-experimental-minimal":
+        drop_resources = set(EXPERIMENTAL_DROP)
+
     try:
-        report = build(args.input_apk, args.output_apk, arm64_only, drop_wmv)
+        report = build(args.input_apk, args.output_apk, arm64_only, drop_resources, args.profile)
     except Exception as exc:
         print(f"ERROR: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
