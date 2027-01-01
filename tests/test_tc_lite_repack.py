@@ -40,11 +40,12 @@ class TcDataTests(unittest.TestCase):
         self.assertEqual(count, 2)
 
     def test_split_parts_are_treated_as_one_logical_file(self):
-        data = one_file_zip("intro.wmv.split_0001", b"part1") + one_file_zip("intro.wmv.split_0002", b"part2")
+        data = (one_file_zip("keep.bin", b"ok") + one_file_zip("intro.wmv.split_0001", b"part1")
+                + one_file_zip("intro.wmv.split_0002", b"part2"))
         result, removed, count = filter_tc_data(data, drop_wmv=True)
-        self.assertEqual(count, 2)
-        self.assertEqual(len(result), 0) if result else None
+        self.assertEqual(count, 3)
         self.assertEqual(removed, ["intro.wmv.split_0001", "intro.wmv.split_0002"])
+        self.assertEqual([item[2] for item in inner_zip_spans(result)], ["keep.bin"])
 
 
 if __name__ == "__main__":
