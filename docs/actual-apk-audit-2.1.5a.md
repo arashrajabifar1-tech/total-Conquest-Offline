@@ -35,13 +35,13 @@ The sound pack contains 525 Musepack-style .mpc files and is already stored insi
 
 ## Actual size budgets
 
-These values were calculated from the actual compressed fragment sizes and APK native-library entries. They are estimates for a repacked APK; zip metadata, alignment and signatures may shift the final number.
+These values were calculated from the actual compressed fragment sizes and APK native-library entries. The two repacker profiles were also run against the actual source APK; exact unsigned output sizes and hashes are recorded in docs/30-40mb-target-analysis.md. Alignment/signing would shift the final value.
 
 | Profile | What is removed | Estimated APK |
 |---|---|---:|
 | Original offline | Nothing | 161.08 MB |
-| Conservative Galaxy A53 | ARM32 libraries + WMV intro | 149.60 MB |
-| Experimental minimum A53 | ARM32 + all intro videos + sounds + CJK fonts + Arabic DLC | 113.51 MB |
+| Conservative Galaxy A53 | ARM32 libraries + WMV intro | 149.56 MB actual |
+| Experimental minimum A53 | ARM32 + all intro videos + sounds + CJK fonts + Arabic DLC | 113.47 MB actual |
 | Destructive experiment | Above + Android-specific DLC | 84.56 MB |
 
 Even the destructive experiment is more than twice the requested 30–40 MB range. The 84.56 MB scenario removes Android-specific environment textures/models and is not recommended as a playable build. To reach 40 MB after that, another ~44.6 MB would need to be cut from the 55.1 MB compressed core dlc_0.zip pack; that is about 81% of the core game resources.
@@ -78,4 +78,4 @@ A new signing key means Android will not install the result as an in-place updat
 - City loading, environment textures, construction, upgrades, troop training, battle, save/relaunch and airplane-mode behavior.
 - Whether the experimental profile can start or progress without sound/font/Arabic resources.
 
-The original APK and extracted proprietary assets are not stored in this public repository. Only original tooling, synthetic tests and analysis notes are published.
+The original APK and extracted proprietary assets are not stored in this public repository. The two actual repack outputs were generated in an isolated temporary build workspace and passed ZIP CRC checks, but remain unsigned and have not been installed/gameplay-tested. Only original tooling, synthetic tests and analysis notes are published.
