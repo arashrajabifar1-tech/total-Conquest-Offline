@@ -11,7 +11,7 @@ Research and preservation workspace for studying the legacy Android game **Total
 - [x] Provides a cautious offline-feasibility checklist.
 - [ ] Inspect a legally obtained APK/OBB supplied by the maintainer.
 - [ ] Verify whether the game can launch and progress without its original services.
-- [ ] Measure what can be removed or recompressed without breaking gameplay.
+- [x] Complete a read-only binary audit of the public 2.1.5a offline APK; see [measured findings](docs/actual-apk-audit-2.1.5a.md).\n- [ ] Runtime-test the conservative ARM64 Lite build on a compatible device.
 - [ ] Build an independently authored offline companion/prototype if the original server-side logic cannot be recovered.
 
 ## Small legacy build candidate (unverified)
