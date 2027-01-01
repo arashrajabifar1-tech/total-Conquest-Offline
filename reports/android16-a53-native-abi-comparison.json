@@ -1,0 +1,32 @@
+{
+  "tool": "APK Native ABI Comparator",
+  "read_only": true,
+  "date": "2027-01-01",
+  "files": [
+    {
+      "file": "Kingdoms Lords-2.0.2.apk",
+      "bytes": 10320871,
+      "sha256": "9e0db92e3240b3fdddd014cba3dc64e7dcb3c645e0c7dcb8f0f8318fa50e903b",
+      "abis": {
+        "arm64-v8a": {"libKLMFnativeU.so": {"elf_class": 64, "machine": "AArch64", "PT_LOAD_alignments": [65536, 65536]}},
+        "armeabi": {"libKLMFnativeU.so": {"elf_class": 32, "machine": "ARM", "PT_LOAD_alignments": [4096, 4096]}},
+        "armeabi-v7a": {"libKLMFnativeU.so": {"elf_class": 32, "machine": "ARM", "PT_LOAD_alignments": [4096, 4096]}},
+        "x86": {"libKLMFnativeU.so": {"elf_class": 32, "machine": "Intel 80386", "PT_LOAD_alignments": [4096, 4096]}},
+        "x86_64": {"libKLMFnativeU.so": {"elf_class": 64, "machine": "Advanced Micro Devices X86-64", "PT_LOAD_alignments": [4096, 4096]}}
+      },
+      "crc_test": "passed"
+    },
+    {
+      "file": "Total-Conquest-1.0.2.apk",
+      "bytes": 9173592,
+      "sha256": "903f49382c20e38cb259b745f95820ab63a7f3f14fc04c72483ace936210ebc7",
+      "abis": {
+        "armeabi": {"libgenerator.so": {"elf_class": 32, "machine": "ARM", "PT_LOAD_alignments": [4096, 4096]}, "libnativeU.so": {"elf_class": 32, "machine": "ARM", "PT_LOAD_alignments": [4096, 4096]}},
+        "armeabi-v7a": {"libgenerator.so": {"elf_class": 32, "machine": "ARM", "PT_LOAD_alignments": [4096, 4096]}, "libnativeU.so": {"elf_class": 32, "machine": "ARM", "PT_LOAD_alignments": [4096, 4096]}},
+        "x86": {"libgenerator.so": {"elf_class": 32, "machine": "Intel 80386", "PT_LOAD_alignments": [4096, 4096]}, "libnativeU.so": {"elf_class": 32, "machine": "Intel 80386", "PT_LOAD_alignments": [4096, 4096]}}
+      },
+      "crc_test": "passed"
+    }
+  ],
+  "conclusion": "The old Total Conquest APK lacks arm64-v8a native libraries. This is not proof of incompatibility if the phone exposes a 32-bit ARM ABI. Do not transplant Kingdoms Lords native libraries."
+}
