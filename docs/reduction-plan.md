@@ -1,6 +1,6 @@
 # Total Conquest — size-reduction plan
 
-**Status: binary audit complete; real APK build and runtime validation pending.** The publicly listed 2.1.5a offline APK was downloaded and inspected: 161,077,293 bytes (161.08 MB decimal / 153.54 MiB). The main data container is 128,995,042 bytes, stored inside the APK without outer ZIP compression.
+**Status: binary audit and two real APK repacks complete; signing and runtime validation pending.** The publicly listed 2.1.5a offline APK was downloaded and inspected: 161,077,293 bytes (161.08 MB decimal / 153.54 MiB). The main data container is 128,995,042 bytes, stored inside the APK without outer ZIP compression.
 
 See [the measured binary audit](actual-apk-audit-2.1.5a.md) and the [30–40 MB target feasibility report](30-40mb-target-analysis.md).
 
@@ -25,8 +25,8 @@ The archive lists the original online client APK at 31.3 MB and the offline-patc
 The repacker in tools/tc_lite_repack.py supports three profiles:
 
 1. **conservative** — keep every game resource; no device-specific removals.
-2. **galaxy-a53** — remove ARM32 native libraries and the Windows WMV intro. Estimated APK: 149.60 MB. This keeps sounds, fonts, languages, Android resources, textures and game data.
-3. **a53-experimental-minimal** — additionally remove the sound pack, four CJK font packs, Arabic DLC and all intro videos. Estimated APK: 113.51 MB. The game may be silent, have missing text/resources, or fail. This is an untested experiment, not a release-quality playable build.
+2. **galaxy-a53** — remove ARM32 native libraries and the Windows WMV intro. Actual unsigned repack: 149.56 MB (ZIP CRC check passed). This keeps sounds, fonts, languages, Android resources, textures and game data.
+3. **a53-experimental-minimal** — additionally remove the sound pack, four CJK font packs, Arabic DLC and all intro videos. Actual unsigned repack: 113.47 MB (ZIP CRC check passed; gameplay untested). The game may be silent, have missing text/resources, or fail. This is an untested experiment, not a release-quality playable build.
 
 Commands:
 
@@ -47,7 +47,7 @@ The honest boundary is: an original small installer with separately supplied dat
 
 ## Tests and release gate
 
-The GitHub Actions workflow runs synthetic unit tests for the concatenated AMZ container and resource filtering. Passing those tests proves the repacker's container handling only; it does not prove the proprietary game still works.
+The current synthetic unit-test suite passes 6/6 cases for the concatenated AMZ container and resource filtering. The two actual repacked APKs also passed a full ZIP CRC check and AMZ fragment enumeration. These checks prove container integrity only; they do not prove the proprietary game still works. The outputs are unsigned and have not been installed.
 
 Before describing any experimental APK as playable, test on Galaxy A53 / Android 16:
 - Install, cold launch and create/load city.
