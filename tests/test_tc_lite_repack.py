@@ -65,7 +65,8 @@ class TcDataTests(unittest.TestCase):
 
     def test_split_parts_are_treated_as_one_logical_file(self):
         data = (
-            one_file_zip("intro.wmv.split_0001", b"part1")
+            one_file_zip("keep.bin", b"ok")
+            + one_file_zip("intro.wmv.split_0001", b"part1")
             + one_file_zip("intro.wmv.split_0002", b"part2")
         )
         result, removed, count = filter_tc_data(data, {"intro.wmv"})
@@ -74,7 +75,7 @@ class TcDataTests(unittest.TestCase):
             removed,
             ["intro.wmv.split_0001", "intro.wmv.split_0002"],
         )
-        self.assertEqual(inner_zip_spans(result), [])
+        self.assertEqual([item[2] for item in inner_zip_spans(result)], ["keep.bin"])
 
 
 if __name__ == "__main__":
