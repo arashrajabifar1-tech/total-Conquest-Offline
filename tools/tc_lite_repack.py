@@ -62,31 +62,34 @@ def inner_zip_spans(data: bytes) -> list[tuple[int, int, str]]:
         raise ValueError("No valid inner ZIP fragments found in tc_data.amz")
     cursor = 0
     for start, end, _ in spans:
-        if start != cursor or end <= start:
+        if start < cursor or end <= start:
             raise ValueError(
-                f"Unexpected gap/overlap in tc_data.amz at byte {cursor}; refusing to rewrite"
+                f"Overlapping ZIP fragments in tc_data.amz near byte {start}; refusing to rewrite"
             )
         cursor = end
-    if cursor != len(data):
-        raise ValueError(
-            f"Unparsed trailing data in tc_data.amz ({len(data) - cursor} bytes); refusing to rewrite"
-        )
+    # Preserve any leading index/header, inter-fragment metadata, and trailing
+    # bytes verbatim. The real AMZ container begins with a non-ZIP header.
     return spans
 
 
 def filter_tc_data(data: bytes, drop_wmv: bool) -> tuple[bytes, list[str], int]:
     spans = inner_zip_spans(data)
-    kept: list[bytes] = []
+    output: list[bytes] = []
     removed: list[str] = []
+    cursor = 0
     for start, end, name in spans:
+        output.append(data[cursor:start])
         logical_name = name.rsplit(".split_", 1)[0] if ".split_" in name else name
         if drop_wmv and logical_name.lower().endswith(".wmv"):
             removed.append(name)
-            continue
-        kept.append(data[start:end])
-    if not kept:
+        else:
+            output.append(data[start:end])
+        cursor = end
+    output.append(data[cursor:])
+    result = b"".join(output)
+    if not result:
         raise ValueError("Refusing to create an empty tc_data.amz")
-    return b"".join(kept), removed, len(spans)
+    return result, removed, len(spans)
 
 
 def is_signature_file(name: str) -> bool:
